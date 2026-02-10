@@ -1,6 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Savelogin {
+  // Save login state
   Future<void> login() async {
     SharedPreferences preferences = await SharedPreferences.getInstance();
     preferences.setBool("isLogin", true);
@@ -16,17 +17,24 @@ class Savelogin {
     return preferences.remove("isLogin");
   }
 
-    // Save user to show
-  static Future<void> saveUserInfo(String name, String email, String? photoUrl) async {
+  // Save user info
+  static Future<void> saveUserInfo(
+      String name, String email, String? photoUrl,
+      {required bool isGoogle}) async {
     SharedPreferences pref = await SharedPreferences.getInstance();
     await pref.setString('userName', name);
     await pref.setString('userEmail', email);
-    if (photoUrl != null) {
-      await pref.setString('userPhoto', photoUrl);
-    }
+    await pref.setString('userPhoto', photoUrl ?? '');
+    await pref.setBool('isGoogle', isGoogle); // save Google login flag
   }
 
-  // Get user to show
+  // Check if user logged in via Google
+  static Future<bool> isGoogleLogin() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool('isGoogle') ?? false;
+  }
+
+  // Get user info
   static Future<Map<String, String?>> getUserInfo() async {
     SharedPreferences pref = await SharedPreferences.getInstance();
     return {
@@ -35,5 +43,4 @@ class Savelogin {
       'photo': pref.getString('userPhoto'),
     };
   }
-
 }

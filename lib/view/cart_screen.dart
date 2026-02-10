@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:foods_app/bloc/cart/cart_bloc.dart';
 import 'package:foods_app/controller/payment_controller.dart';
+import 'package:foods_app/view/confirm_order.dart';
 import 'package:foods_app/view/payment.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quickalert/models/quickalert_type.dart';
@@ -164,7 +165,7 @@ class CartScreen extends StatelessWidget {
                     ),
                     Container(
                       width: double.infinity,
-                      height: 413.3,
+                      height: 400.3,
                       decoration: BoxDecoration(
                         color: Colors.white,
                         boxShadow: [
@@ -287,12 +288,24 @@ class CartScreen extends StatelessWidget {
                                   ),
                                 ),
                                 onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => Payment(),
-                                    ),
-                                  );
+                                  if (paymentcon.AfterDiscount(
+                                        state.foodlist,
+                                      ) ==
+                                      0) {
+                                    QuickAlert.show(
+                                      context: context,
+                                      type: QuickAlertType.warning,
+                                      title: 'Oops...',
+                                      text: "Don't have any products to order",
+                                    );
+                                  } else {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => ConfirmOrder(),
+                                      ),
+                                    );
+                                  }
                                 },
                                 child: Text(
                                   "Check Out",

@@ -2,9 +2,8 @@
 
 part of 'bottomnav_bloc.dart';
 
-
 @immutable
- class BottomNavState {
-int index;
-BottomNavState({required this.index});
+class BottomNavState {
+  int index = 0;
+  BottomNavState({required this.index});
 }

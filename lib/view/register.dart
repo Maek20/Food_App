@@ -4,7 +4,6 @@ import 'package:foods_app/service/auth_service.dart';
 import 'package:foods_app/view/login.dart';
 import 'package:foods_app/controller/logincon.dart';
 
-import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'package:page_transition/page_transition.dart';
@@ -14,7 +13,7 @@ class Register extends StatelessWidget {
   TextEditingController emailcon = TextEditingController();
   TextEditingController passwordcon = TextEditingController();
   TextEditingController confirmpasswordcon = TextEditingController();
-  AuthServices authServices = Get.put(AuthServices());
+  AuthServices authServices = AuthServices();
   Savelogin saveLogin = Savelogin();
   @override
   Widget build(BuildContext context) {
@@ -83,11 +82,26 @@ class Register extends StatelessWidget {
               ),
             ),
             onPressed: () {
-              AuthServices.signUp(context, emailcon.text, passwordcon.text);
+              if (emailcon.text.isEmpty ||
+                  passwordcon.text.isEmpty ||
+                  confirmpasswordcon.text.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("All fields required")),
+                );
+                return;
+              }
 
-              emailcon.clear();
-              passwordcon.clear();
-              confirmpasswordcon.clear();
+              if (passwordcon.text != confirmpasswordcon.text) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Passwords do not match")),
+                );
+                return;
+              }
+              AuthServices.signUp(
+                context,
+                emailcon.text.trim(),
+                passwordcon.text.trim(),
+              );
             },
             child: Text(
               "Sign Up",
@@ -98,6 +112,7 @@ class Register extends StatelessWidget {
               ),
             ),
           ),
+
           SizedBox(height: 15),
           Text(
             "Or",
@@ -120,7 +135,7 @@ class Register extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: () {
-                  authServices.singinwithgoogle(context);
+                  authServices.signInWithGoogle(context);
                 },
                 child: Image.asset(
                   "assets/image/google.png",

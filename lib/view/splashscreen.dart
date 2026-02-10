@@ -14,7 +14,7 @@ class Splashscreen extends StatefulWidget {
 
 class _SplashscreenState extends State<Splashscreen> {
   Savelogin savelogin = Savelogin();
-  bool? loged;
+  bool loged = false;
   @override
   void checkedlogin() async {
     final status = await savelogin.logined();
@@ -27,11 +27,11 @@ class _SplashscreenState extends State<Splashscreen> {
   void initState() {
     super.initState();
     checkedlogin();
-    Future.delayed(Duration(seconds: 11), () {
+    Future.delayed(Duration(seconds: 1), () {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => (loged == true) ? NavBars() : Register(),
+          builder: (context) => (loged == true) ? const NavBars() : Register(),
         ),
       );
     });

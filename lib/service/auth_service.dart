@@ -3,148 +3,103 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:foods_app/controller/logincon.dart';
+import 'package:foods_app/view/nav_bar.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:get/get.dart';
-import 'package:foods_app/view/tapscreen/home_screen.dart';
 
 class AuthServices {
   static FirebaseAuth auth = FirebaseAuth.instance;
-
   static Savelogin savelogin = Savelogin();
-  //sign up (register)
+
+  // Sign Up (Email/Password)
   static void signUp(
-    BuildContext context,
-    String emails,
-    String passwords,
-  ) async {
+      BuildContext context, String emails, String passwords) async {
     try {
-      UserCredential userCredential = await auth.createUserWithEmailAndPassword(
+      UserCredential userCredential =
+          await auth.createUserWithEmailAndPassword(
         email: emails,
         password: passwords,
       );
 
       await savelogin.login();
+
       await Savelogin.saveUserInfo(
         userCredential.user?.displayName ?? 'User',
         emails,
         userCredential.user?.photoURL,
+        isGoogle: false, // NOT Google login
       );
 
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (context) => HomeScreen()),
+        MaterialPageRoute(builder: (_) => const NavBars()),
         (route) => false,
       );
     } catch (e) {
       print("${e.toString()}");
     }
   }
-  // static void signUp(
-  //   BuildContext context,
-  //   String emails,
-  //   String passwords,
-  // ) async {
-  //   try {
-  //     await auth.createUserWithEmailAndPassword(
-  //       email: emails,
-  //       password: passwords,
-  //     );
-  //     await savelogin.login();
 
-  //      await Savelogin.saveUserInfo(
-  //     auth.user?.displayName ?? 'User',
-  //     emails,
-  //     userCredential.user?.photoURL,
-  //   );
+  // Sign In (Email/Password)
+  static void signIn(BuildContext context, String emails, String passwords) async {
+    try {
+      UserCredential userCredential =
+          await auth.signInWithEmailAndPassword(email: emails, password: passwords);
 
-  //     Navigator.pushAndRemoveUntil(
-  //       context,
-  //       MaterialPageRoute(builder: (context) => HomeScreen()),
-  //       (route) => false,
-  //     );
-  //   } catch (e) {
-  //     print("${e.toString()}");
-  //   }
-  // }
+      await savelogin.login();
 
-static void singnIn(
-  BuildContext context,
-  String emails,
-  String passwords,
-) async {
-  try {
-    UserCredential userCredential = await auth.signInWithEmailAndPassword(
-      email: emails,
-      password: passwords,
-    );
-    
-    await savelogin.login();
-    
-    //  Save user 
-    await Savelogin.saveUserInfo(
-      userCredential.user?.displayName ?? 'User',
-      emails,
-      userCredential.user?.photoURL,
-    );
-    
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (context) => HomeScreen()),
-      (route) => false,
-    );
-  } catch (e) {
-    print("${e.toString()}");
+      await Savelogin.saveUserInfo(
+        userCredential.user?.displayName ?? 'User',
+        emails,
+        userCredential.user?.photoURL,
+        isGoogle: false, // NOT Google login
+      );
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const NavBars()),
+        (route) => false,
+      );
+    } catch (e) {
+      print("${e.toString()}");
+    }
   }
-}
-  // static void singnIn(
-  //   BuildContext context,
-  //   String emails,
-  //   String passwords,
-  // ) async {
-  //   try {
-  //     await auth.signInWithEmailAndPassword(email: emails, password: passwords);
-  //     await savelogin.login();
 
-  //     Navigator.pushAndRemoveUntil(
-  //       context,
-  //       MaterialPageRoute(builder: (context) => HomeScreen()),
-  //       (route) => false,
-  //     );
-  //   } catch (e) {
-  //     print("${e.toString()}");
-  //   }
-  // }
-
+  // Google Sign-In
   GoogleSignIn googleSignIn = GoogleSignIn();
-  void singinwithgoogle(BuildContext context) async {
-    //google chooser or choose email
+
+  void signInWithGoogle(BuildContext context) async {
     try {
       GoogleSignInAccount? useracc = await googleSignIn.signIn();
       if (useracc == null) {
-        Get.snackbar("Cancel", "User canel");
+        Get.snackbar("Cancel", "User cancelled login");
         return;
       }
+
       GoogleSignInAuthentication userAuth = await useracc.authentication;
-      final crediential = GoogleAuthProvider.credential(
-        idToken: userAuth.idToken, //identify user
-        accessToken: userAuth.accessToken, //add user
+      final credential = GoogleAuthProvider.credential(
+        idToken: userAuth.idToken,
+        accessToken: userAuth.accessToken,
       );
-      await auth.signInWithCredential(crediential);
+
+      await auth.signInWithCredential(credential);
       await savelogin.login();
 
       await Savelogin.saveUserInfo(
         useracc.displayName ?? 'User',
         useracc.email,
         useracc.photoUrl,
+        isGoogle: true, // Google login
       );
-      Navigator.pushAndRemoveUntil(
+
+      Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => HomeScreen()),
-        (route) => false,
+        MaterialPageRoute(builder: (_) => NavBars()),
       );
-      Get.snackbar("Google", "Success");
+
+      Get.snackbar("Google", "Login Success");
     } catch (e) {
-      Get.snackbar("Google", "Failed ${e.toString()}");
+      Get.snackbar("Google", "Login Failed: ${e.toString()}");
     }
   }
 }

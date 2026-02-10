@@ -105,7 +105,9 @@ class _DetailScreenState extends State<DetailScreen> {
                     IconButton(
                       onPressed: () {
                         setState(() {
-                          count--;
+                          if (count > 0) {
+                            count--;
+                          }
                         });
                         removePressed = true;
                         addPressed = false;

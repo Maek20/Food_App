@@ -1,6 +1,8 @@
 // ignore_for_file: unnecessary_string_interpolations, deprecated_member_use, must_be_immutable
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:foods_app/bloc/cart/cart_bloc.dart';
 import 'package:foods_app/models/foods.dart';
 import 'package:foods_app/service/food_services.dart';
 import 'package:foods_app/view/detail_screen.dart';
@@ -12,6 +14,7 @@ class FilterProducts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cart = context.read<CartBloc>();
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -98,7 +101,24 @@ class FilterProducts extends StatelessWidget {
                               ),
                               Spacer(),
                               IconButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  cart.add(
+                                    Addtocart(
+                                      items: Foods(
+                                        id: pro.id,
+                                        name: pro.name,
+                                        price: pro.price,
+                                        qty: pro.id,
+                                        img: pro.img,
+                                        description: pro.description,
+                                        category: pro.category,
+                                        special: pro.special,
+                                      ),
+                                      count: 0,
+                                    ),
+                                  );
+                                  Navigator.pop(context);
+                                },
                                 icon: Icon(
                                   Icons.add_circle_outline,
                                   color: Colors.red,

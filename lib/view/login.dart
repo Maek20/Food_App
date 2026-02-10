@@ -6,13 +6,12 @@ import 'package:foods_app/view/register.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'package:page_transition/page_transition.dart';
-import 'package:get/get.dart';
 
 class Login extends StatelessWidget {
   Login({super.key});
   TextEditingController emailcon = TextEditingController();
   TextEditingController passcon = TextEditingController();
-  AuthServices authServices = Get.put(AuthServices());
+  AuthServices authServices = AuthServices();
   // Savelogin savelogin = Savelogin();
   @override
   Widget build(BuildContext context) {
@@ -76,7 +75,7 @@ class Login extends StatelessWidget {
                 );
                 return;
               } else {
-                AuthServices.singnIn(
+                AuthServices.signIn(
                   context,
                   emailcon.text.trim(),
                   passcon.text.trim(),
@@ -115,7 +114,7 @@ class Login extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: () {
-                  authServices.singinwithgoogle(context);
+                  authServices.signInWithGoogle(context);
                 },
                 child: Image.asset(
                   "assets/image/google.png",
